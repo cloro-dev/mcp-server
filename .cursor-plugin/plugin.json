@@ -1,8 +1,8 @@
 {
   "name": "cloro",
   "displayName": "cloro",
-  "version": "0.9.1",
-  "description": "cloro is the API for AI answers. Query ChatGPT, Google Search, Google News, Google AI Overview, Google AI Mode, Gemini, Bing Search and Bing AI Mode as agent tools, by country, and by US state for ChatGPT, Gemini and Bing AI Mode.",
+  "version": "0.10.0",
+  "description": "cloro is the API for AI answers. Query ChatGPT, Google Search, Google News, Google AI Overview, Google AI Mode, Gemini, Bing Search, Bing AI Mode and Meta AI as agent tools, by country, and by US state for ChatGPT, Gemini, Bing AI Mode and Meta AI.",
   "author": {
     "name": "cloro",
     "email": "info@cloro.dev"

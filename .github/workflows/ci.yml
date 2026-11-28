@@ -39,7 +39,7 @@ jobs:
           node-version: 20
 
       # The build is only useful if the server still speaks MCP. Run a real
-      # initialize + tools/list handshake over stdio and assert the twelve tools
+      # initialize + tools/list handshake over stdio and assert the thirteen tools
       # are registered, so a broken tool module fails here rather than in a
       # client.
       - name: Smoke test the MCP handshake
@@ -60,8 +60,8 @@ jobs:
                   .find((m) => m.id === 2)?.result?.tools;
                 if (!tools) throw new Error("no tools/list response");
                 console.log(`${tools.length} tools: ${tools.map((t) => t.name).join(", ")}`);
-                if (tools.length !== 12) {
-                  throw new Error(`expected 12 tools, got ${tools.length}`);
+                if (tools.length !== 13) {
+                  throw new Error(`expected 13 tools, got ${tools.length}`);
                 }
               });
             '

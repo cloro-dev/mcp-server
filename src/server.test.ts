@@ -23,6 +23,7 @@ const EXPECTED_TOOLS = [
   "scrape_chatgpt",
   "scrape_gemini",
   "scrape_bing_aimode",
+  "scrape_meta_ai",
   "scrape_google_ai_mode",
   "scrape_google",
   "scrape_bing",
@@ -129,6 +130,7 @@ describe("cloro MCP server", () => {
       "scrape_chatgpt",
       "scrape_gemini",
       "scrape_bing_aimode",
+      "scrape_meta_ai",
     ]) {
       const tool = tools.find((t) => t.name === name)!;
       expect(tool.inputSchema.required).toEqual(
@@ -274,6 +276,57 @@ describe("cloro MCP server", () => {
     expect(mock).not.toHaveBeenCalled();
   });
 
+  it("advertises only the markdown and html include flags on scrape_meta_ai", () => {
+    const tool = tools.find((t) => t.name === "scrape_meta_ai")!;
+    expect(Object.keys(tool.inputSchema.properties ?? {}).sort()).toEqual([
+      "country",
+      "include",
+      "prompt",
+      "state",
+    ]);
+    const includeProps = tool.inputSchema.properties?.include?.properties;
+    expect(Object.keys(includeProps ?? {}).sort()).toEqual([
+      "html",
+      "markdown",
+    ]);
+  });
+
+  it("forwards scrape_meta_ai to /v1/monitor/meta-ai", async () => {
+    const mock = vi.fn(() =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify({
+            success: true,
+            result: { text: "answer", sources: [], citationPills: [] },
+          }),
+          {
+            status: 200,
+            headers: { "X-Credits-Charged": "6", "X-Credits-Remaining": "94" },
+          },
+        ),
+      ),
+    );
+    vi.stubGlobal("fetch", mock);
+
+    const args = {
+      prompt: "best running shoes",
+      country: "DE",
+      include: { markdown: true },
+    };
+    const result = (await client.callTool({
+      name: "scrape_meta_ai",
+      arguments: args,
+    })) as CallToolResult;
+
+    const [url, init] = mock.mock.calls[0] as unknown as [URL, RequestInit];
+    expect(url.pathname).toBe("/v1/monitor/meta-ai");
+    expect(JSON.parse(init.body as string)).toEqual(args);
+    expect(JSON.parse((result.content[0] as { text: string }).text)).toEqual({
+      result: { text: "answer", sources: [], citationPills: [] },
+      credits: { charged: 6, remaining: 94 },
+    });
+  });
+
   it("advertises query, country, pages, first and the html and aioverview include flags on scrape_bing", () => {
     const tool = tools.find((t) => t.name === "scrape_bing")!;
     expect(Object.keys(tool.inputSchema.properties ?? {}).sort()).toEqual([
@@ -370,6 +423,11 @@ describe("cloro MCP server", () => {
         name: "list_countries",
         args: { model: "bing" },
         expected: "/v1/countries?model=bing",
+      },
+      {
+        name: "list_countries",
+        args: { model: "meta_ai" },
+        expected: "/v1/countries?model=meta_ai",
       },
     ];
 
@@ -490,6 +548,7 @@ describe("cloro MCP server", () => {
     expect(instructions).toContain("resolve_google_redirect");
     expect(instructions).toContain("Bing AI Mode");
     expect(instructions).toContain("Bing Search");
+    expect(instructions).toContain("Meta AI");
   });
 
   it("returns API errors as tool errors with the envelope details", async () => {
