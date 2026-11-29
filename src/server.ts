@@ -9,7 +9,7 @@ import { registerReferenceTools } from "./tools/reference-tools";
  * wrapper over the public cloro API — auth, rate limiting, credits, and
  * concurrency are all enforced by the API itself.
  */
-const INSTRUCTIONS = `cloro scrapes AI answer engines (ChatGPT, Gemini, Google AI Mode, Bing AI Mode), Google Search and News, and Bing Search, geo-targeted by country.
+const INSTRUCTIONS = `cloro scrapes AI answer engines (ChatGPT, Gemini, Google AI Mode, Bing AI Mode, Meta AI), Google Search and News, and Bing Search, geo-targeted by country.
 
 Costs: every scrape tool calls the sync API and costs its base credits, plus any add-ons, plus a 2-credit sync surcharge. Each tool description states its cost. Each result carries credits.charged and credits.remaining. list_countries, list_states, get_credits and resolve_google_redirect are free. get_google_product costs 1 credit plus the sync surcharge.
 
@@ -23,7 +23,7 @@ export function buildServer(apiKey: string): McpServer {
   const server = new McpServer(
     {
       name: "cloro",
-      version: "0.9.1",
+      version: "0.10.0",
     },
     { instructions: INSTRUCTIONS },
   );

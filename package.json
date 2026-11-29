@@ -1,7 +1,7 @@
 {
   "name": "@cloro/mcp-server",
-  "version": "0.9.1",
-  "description": "MCP server for cloro, the API for AI answers. Query ChatGPT, Google Search, Google News, Google AI Overview, Google AI Mode, Gemini, Bing Search and Bing AI Mode as agent tools.",
+  "version": "0.10.0",
+  "description": "MCP server for cloro, the API for AI answers. Query ChatGPT, Google Search, Google News, Google AI Overview, Google AI Mode, Gemini, Bing Search, Bing AI Mode and Meta AI as agent tools.",
   "license": "MIT",
   "type": "module",
   "bin": {
