@@ -186,6 +186,20 @@ function methodNotAllowed(_req: Request, res: Response): void {
   );
 }
 
+/**
+ * GET opens no SSE stream here, so a GET with a credential gets 405. A GET
+ * without one gets the 401 challenge first. Readiness checkers (Clerk's MCP
+ * server check) probe the endpoint with an unauthenticated GET and read the
+ * challenge and its scope from that response.
+ */
+function handleGet(req: Request, res: Response): void {
+  if (!extractCredential(req)) {
+    unauthorized(res, MISSING_CREDENTIAL_MESSAGE);
+    return;
+  }
+  methodNotAllowed(req, res);
+}
+
 /** The Express app plus the switch that flips /health to 503 during drain. */
 export function buildApp(): { app: Express; beginShutdown: () => void } {
   const app = express();
@@ -226,7 +240,7 @@ export function buildApp(): { app: Express; beginShutdown: () => void } {
     app.post(path, (req, res) => {
       void handleMcpRequest(req, res);
     });
-    app.get(path, methodNotAllowed);
+    app.get(path, handleGet);
     app.delete(path, methodNotAllowed);
   }
 

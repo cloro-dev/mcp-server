@@ -193,9 +193,22 @@ describe("HTTP transport (OAuth not configured)", () => {
     expect(await res.text()).toContain('"name":"cloro"');
   });
 
-  it.each(["GET", "DELETE"])("responds 405 to %s /mcp", async (method) => {
-    const res = await fetch(`${base}/mcp`, { method });
+  it("responds 405 to DELETE /mcp", async () => {
+    const res = await fetch(`${base}/mcp`, { method: "DELETE" });
     expect(res.status).toBe(405);
+  });
+
+  it("responds 405 to GET /mcp with a credential", async () => {
+    const res = await fetch(`${base}/mcp`, {
+      headers: { authorization: "Bearer sk_test_key" },
+    });
+    expect(res.status).toBe(405);
+  });
+
+  it("responds 401 to GET /mcp without a credential, and sends no challenge", async () => {
+    const res = await fetch(`${base}/mcp`);
+    expect(res.status).toBe(401);
+    expect(res.headers.get("www-authenticate")).toBeNull();
   });
 
   it("serves /health ok, then 503 once shutdown begins", async () => {
@@ -344,6 +357,18 @@ describe("HTTP transport (OAuth configured)", () => {
     const challenge = res.headers.get("www-authenticate") ?? "";
     expect(challenge).toContain("Bearer ");
     expect(challenge).toContain('error="invalid_token"');
+    expect(challenge).toContain(
+      'resource_metadata="https://mcp.cloro.dev/.well-known/oauth-protected-resource/mcp"',
+    );
+    expect(challenge).toContain('scope="profile email user:org:read"');
+  });
+
+  it("challenges an unauthenticated GET with WWW-Authenticate and scope", async () => {
+    const res = await realFetch(`${base}/mcp`);
+    expect(res.status).toBe(401);
+
+    const challenge = res.headers.get("www-authenticate") ?? "";
+    expect(challenge).toContain("Bearer ");
     expect(challenge).toContain(
       'resource_metadata="https://mcp.cloro.dev/.well-known/oauth-protected-resource/mcp"',
     );
