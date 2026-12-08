@@ -31,9 +31,8 @@ const CHECK_KEY =
   "Tell the user to check the cloro API key in the MCP server configuration. Keys are at https://dashboard.cloro.dev.";
 
 /**
- * What an agent must do after each API error code. The client adds the hint
- * to the error text, so the agent gets it with the error. cloro's backend keeps
- * the source of this table, typed so that every API error code has an entry.
+ * cloro's backend keeps the source of this table, typed so that every API
+ * error code has an entry.
  * undefined: the MCP tools cannot get that code, or the API message is
  * sufficient.
  */
