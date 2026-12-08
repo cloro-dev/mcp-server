@@ -97,7 +97,7 @@ No. `mcp.cloro.dev` is hosted and is the path most people should take. This repo
 
 ### Does it cost credits?
 
-Yes. The scrape tools call the sync API, so each call costs the API rate plus a 2-credit sync surcharge. For example, a ChatGPT call costs 7 credits (5 + 2). Each tool description states its cost, and each result returns the credits charged and remaining. `get_google_product` costs 1 credit plus the surcharge, and only when the product is returned. `resolve_google_redirect`, `get_credits`, `list_countries` and `list_states` charge nothing. See [pricing](https://cloro.dev/pricing/).
+Yes. The scrape tools call the sync API, so each call costs the API rate plus a 2-credit sync surcharge. For example, a ChatGPT call costs 7 credits (5 + 2). Each tool description states its cost, and each result returns the credits charged and remaining. `get_google_product` costs 1 credit plus the surcharge, and only when the product is returned. `resolve_google_redirect` costs 0.1 credits, with no surcharge, and only when the link resolves. `get_credits`, `list_countries` and `list_states` charge nothing. A call that fails costs no credits. See [pricing](https://cloro.dev/pricing/).
 
 ### Why is my API key in the URL?
 
