@@ -137,7 +137,7 @@ const MONITOR_TOOLS: MonitorTool[] = [
     shape: chatgptSchema.shape,
     cost: costDoc(
       5,
-      `any of include.rawResponse, searchQueries, ads or shopping adds 2 once; include.productDetails adds 2 more; each prompt after the first adds 1; ${STATE_COST}`,
+      `include.shopping adds 0.5 for each product whose offers load; include.productDetails adds 2; each prompt after the first adds 1; ${STATE_COST}`,
     ),
     extraDocs: {
       prompt: CHATGPT_PROMPT_DOC,
