@@ -43,7 +43,7 @@ export type OAuthVerifyResult =
   | { ok: false; reason: OAuthTokenFailure };
 
 export interface OAuthVerifierConfig {
-  /** Clerk Frontend API issuer, e.g. https://clerk.cloro.dev */
+  /** Clerk Frontend API issuer, e.g. https://clerk.cloro.com */
   issuer: string;
   /** JWKS endpoint. Defaults to `<issuer>/.well-known/jwks.json`. */
   jwksUrl?: string;

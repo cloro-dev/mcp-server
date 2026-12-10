@@ -14,7 +14,7 @@
     "type": "git",
     "url": "git+https://github.com/cloro-dev/mcp-server.git"
   },
-  "homepage": "https://cloro.dev/docs/integrations/mcp",
+  "homepage": "https://cloro.com/docs/integrations/mcp",
   "engines": {
     "node": ">=20"
   },

@@ -4,19 +4,19 @@
   "title": "cloro",
   "description": "Scrape AI answer engines, Google Search/News and Bing Search with country and state geo-targeting.",
   "version": "0.10.1",
-  "websiteUrl": "https://cloro.dev/docs/integrations/mcp",
+  "websiteUrl": "https://cloro.com/docs/integrations/mcp",
   "repository": {
     "url": "https://github.com/cloro-dev/mcp-server",
     "source": "github"
   },
   "icons": [
     {
-      "src": "https://cloro.dev/favicon-192.png",
+      "src": "https://cloro.com/favicon-192.png",
       "mimeType": "image/png",
       "sizes": ["192x192"]
     },
     {
-      "src": "https://cloro.dev/logo.svg",
+      "src": "https://cloro.com/logo.svg",
       "mimeType": "image/svg+xml",
       "sizes": ["any"]
     }
@@ -28,7 +28,7 @@
       "headers": [
         {
           "name": "Authorization",
-          "description": "Optional. Bearer <your cloro API key>, for clients that do not run the OAuth flow. Create a key at https://cloro.dev. Clients that support OAuth should omit this and complete the authorization flow instead — the server advertises its authorization server at /.well-known/oauth-protected-resource.",
+          "description": "Optional. Bearer <your cloro API key>, for clients that do not run the OAuth flow. Create a key at https://cloro.com. Clients that support OAuth should omit this and complete the authorization flow instead — the server advertises its authorization server at /.well-known/oauth-protected-resource.",
           "isRequired": false,
           "isSecret": true
         }
