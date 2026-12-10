@@ -23,7 +23,7 @@ export function buildServer(apiKey: string): McpServer {
   const server = new McpServer(
     {
       name: "cloro",
-      version: "0.10.1",
+      version: "0.10.2",
     },
     { instructions: INSTRUCTIONS },
   );
