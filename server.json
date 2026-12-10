@@ -3,7 +3,7 @@
   "name": "dev.cloro/cloro",
   "title": "cloro",
   "description": "Scrape AI answer engines, Google Search/News and Bing Search with country and state geo-targeting.",
-  "version": "0.10.1",
+  "version": "0.10.2",
   "websiteUrl": "https://cloro.com/docs/integrations/mcp",
   "repository": {
     "url": "https://github.com/cloro-dev/mcp-server",
