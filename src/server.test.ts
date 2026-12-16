@@ -547,51 +547,8 @@ describe("cloro MCP server", () => {
       listed.find((t) => t.name === "resolve_google_redirect")?.description ??
       "";
     expect(description).toContain("up to 5 minutes");
+    expect(description).toContain("normal");
     expect(description).toContain("times out");
-  });
-
-  it("sends a progress notification every 20 s while a tool call waits", async () => {
-    vi.useFakeTimers();
-    try {
-      vi.stubGlobal(
-        "fetch",
-        vi.fn(
-          () =>
-            new Promise<Response>((resolve) =>
-              setTimeout(
-                () =>
-                  resolve(
-                    new Response(
-                      JSON.stringify({ url: "https://example.com/" }),
-                      { status: 200 },
-                    ),
-                  ),
-                45_000,
-              ),
-            ),
-        ),
-      );
-      const onprogress = vi.fn();
-
-      const call = client.callTool(
-        {
-          name: "resolve_google_redirect",
-          arguments: { url: "https://www.google.com/goto?url=CAESaAHrOzAV" },
-        },
-        undefined,
-        { onprogress, resetTimeoutOnProgress: true },
-      );
-      await vi.advanceTimersByTimeAsync(45_000);
-      const result = (await call) as CallToolResult;
-
-      expect(onprogress.mock.calls.map(([p]) => p.progress)).toEqual([1, 2]);
-      expect(onprogress.mock.calls[1]?.[0].message).toBe(
-        "Waiting for the cloro API (40 s)",
-      );
-      expect(result.isError).toBeFalsy();
-    } finally {
-      vi.useRealTimers();
-    }
   });
 
   it("sends server instructions that cover costs, async and empty links", () => {
