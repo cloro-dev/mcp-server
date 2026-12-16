@@ -510,7 +510,7 @@ describe("cloro MCP server", () => {
     const { tools: listed } = await client.listTools();
     for (const tool of listed) {
       if (isReferenceTool(tool.name)) continue;
-      expect(tool.description, tool.name).toMatch(/Costs \d+ credits?/);
+      expect(tool.description, tool.name).toMatch(/Costs \d+(\.\d+)? credits?/);
     }
   });
 
