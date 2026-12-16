@@ -541,6 +541,15 @@ describe("cloro MCP server", () => {
     });
   });
 
+  it("tells the model that a redirect can take up to 5 minutes", async () => {
+    const { tools: listed } = await client.listTools();
+    const description =
+      listed.find((t) => t.name === "resolve_google_redirect")?.description ??
+      "";
+    expect(description).toContain("up to 5 minutes");
+    expect(description).toContain("times out");
+  });
+
   it("sends a progress notification every 20 s while a tool call waits", async () => {
     vi.useFakeTimers();
     try {
