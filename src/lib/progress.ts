@@ -11,9 +11,8 @@ export const PROGRESS_INTERVAL_MS = 20_000;
  * Run `fn`. While it runs, send a progress notification at each
  * PROGRESS_INTERVAL_MS, if the client sent a progressToken.
  *
- * Many MCP clients stop a call after 60 s with "Request timed out". A scrape
- * or a /goto call can take up to 5 minutes. A client that resets its timeout
- * on progress then waits for the API answer.
+ * Thus a client that resets its timeout on progress does not time out before
+ * the API answers.
  */
 export async function withProgress<T>(
   extra: RequestHandlerExtra<ServerRequest, ServerNotification>,
