@@ -105,7 +105,7 @@ Because several MCP clients cannot set custom headers. If yours can, use the `Au
 
 ### What is the request timeout?
 
-320 seconds. Sync scrapes can take up to five minutes server-side, so the client budget leaves headroom. For long-running batches use the [async task API](https://cloro.com/docs/api-reference/endpoint/create-async-task) rather than MCP.
+320 seconds. Sync scrapes can take up to five minutes server-side, so the client budget leaves headroom. Many MCP clients stop a tool call after 60 seconds. If your client sends a progress token, the server sends a progress notification every 20 seconds while a scrape tool waits. Set your client to reset its timeout on progress, and it waits for the answer. For long-running batches use the [async task API](https://cloro.com/docs/api-reference/endpoint/create-async-task) rather than MCP.
 
 ### Are there agent skills for cloro?
 

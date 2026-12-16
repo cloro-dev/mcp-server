@@ -15,6 +15,7 @@ import { z } from "zod";
 import { BASE_READ_ONLY_ANNOTATIONS, toolMeta } from "../lib/annotations";
 import { describeFields } from "../lib/describe-fields";
 import { observeToolCall } from "../lib/metrics";
+import { withProgress } from "../lib/progress";
 import { toolResult } from "../lib/tool-result";
 
 import type { CloroClient } from "../lib/cloro-client";
@@ -303,12 +304,14 @@ export function registerMonitorTools(
         annotations: SCRAPE_ANNOTATIONS,
         _meta: toolMeta(),
       },
-      (args: Record<string, unknown>) =>
-        observeToolCall(tool.name, async () => {
-          const { body, credits } = await client.post(tool.path, args);
-          const result = (body as { result?: unknown })?.result ?? body;
-          return toolResult({ result, credits });
-        }),
+      (args: Record<string, unknown>, extra) =>
+        observeToolCall(tool.name, () =>
+          withProgress(extra, async () => {
+            const { body, credits } = await client.post(tool.path, args);
+            const result = (body as { result?: unknown })?.result ?? body;
+            return toolResult({ result, credits });
+          }),
+        ),
     );
   }
 }
