@@ -510,7 +510,7 @@ describe("cloro MCP server", () => {
     const { tools: listed } = await client.listTools();
     for (const tool of listed) {
       if (isReferenceTool(tool.name)) continue;
-      expect(tool.description, tool.name).toMatch(/Costs \d+ credits?/);
+      expect(tool.description, tool.name).toMatch(/Costs \d+(\.\d+)? credits?/);
     }
   });
 
@@ -539,6 +539,16 @@ describe("cloro MCP server", () => {
       result: { url: "https://example.com/" },
       credits: { charged: 1, remaining: 99 },
     });
+  });
+
+  it("tells the model that a redirect can take up to 5 minutes", async () => {
+    const { tools: listed } = await client.listTools();
+    const description =
+      listed.find((t) => t.name === "resolve_google_redirect")?.description ??
+      "";
+    expect(description).toContain("up to 5 minutes");
+    expect(description).toContain("normal");
+    expect(description).toContain("times out");
   });
 
   it("sends server instructions that cover costs, async and empty links", () => {
