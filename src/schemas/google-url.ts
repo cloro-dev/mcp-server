@@ -23,7 +23,7 @@
  */
 
 /** Google serves 10 organic results per page; depth is bought in page units. */
-const RESULTS_PER_PAGE = 10;
+export const RESULTS_PER_PAGE = 10;
 
 /** Mirrors the `pages` ceiling on the structured request contract. */
 const MAX_PAGES = 10;

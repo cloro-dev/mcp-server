@@ -2,7 +2,7 @@ import { z } from "zod";
 import { geoFields, refineGeo, normalizeGeo, applyGeo } from "./geo.schema";
 import { googleDeviceSchema } from "./device.schema";
 import { ALL_COUNTRY_CODES } from "./all-countries";
-import { parseGoogleSearchUrl } from "./google-url";
+import { parseGoogleSearchUrl, RESULTS_PER_PAGE } from "./google-url";
 
 import type { GoogleUrlRejectionReason } from "./google-url";
 
@@ -10,12 +10,24 @@ export const GOOGLE_AVAILABLE_COUNTRIES = ALL_COUNTRY_CODES;
 
 const DEFAULT_PAGES = 1;
 
+// Since 2026-12-16 Google answers result pages past the third with a sign-in
+// page, so requests reaching them are refused (ENG-1609). On phones,
+// infiniteScroll loads those results below page 1 instead (ENG-1615).
+const MAX_RESULTS = 3 * RESULTS_PER_PAGE;
+const PAST_MAX_RESULTS_MESSAGE =
+  "Google asks for sign-in on results past page 3, on desktop and on phones, so a request can reach result 30 at most: 3 pages, or start up to 20 for one page. To get results past page 3, set device to mobile, ios or android and infiniteScroll to true.";
+
 /**
  * Fields the URL owns in `url` mode (ENG-536). Supplying any of them alongside
  * `url` means two channels are expressing the same target with no precedence
  * rule, so the request is rejected rather than silently preferring one.
  */
 const URL_OWNED_FIELDS = ["query", "location", "uule", "pages"] as const;
+
+const INFINITE_SCROLL_DEVICE_MESSAGE =
+  "infiniteScroll is only available on phones: set device to mobile, ios or android";
+const INFINITE_SCROLL_START_MESSAGE =
+  "infiniteScroll loads results from the top, so the url cannot set start; ask for depth with num";
 
 const URL_REJECTION_MESSAGES: Record<GoogleUrlRejectionReason, string> = {
   malformed: "url must be a valid absolute http(s) URL",
@@ -54,6 +66,9 @@ export const googleSchema = z
     // Google's `udm`, the results tab to search. 14 is the Web tab, the only
     // one served besides the default.
     udm: z.literal(14).optional(),
+    // Load pages 2+ below page 1, the way Google's phone page does, and serve
+    // them as one page. A scroll starts at the top, so a url can't set `start`.
+    infiniteScroll: z.boolean().optional(),
     include: z
       .object({
         html: z.boolean(),
@@ -102,6 +117,17 @@ export const googleSchema = z
     // mode. Presence is mode-specific, so it is enforced below instead.
     refineGeo(data, ctx, { requirePresence: false });
 
+    const loadsBelowFirstPage =
+      data.infiniteScroll === true && data.device !== "desktop";
+
+    if (data.infiniteScroll && data.device === "desktop") {
+      ctx.addIssue({
+        code: "custom",
+        message: INFINITE_SCROLL_DEVICE_MESSAGE,
+        path: ["infiniteScroll"],
+      });
+    }
+
     if (!data.query && !data.url) {
       ctx.addIssue({
         code: "custom",
@@ -118,6 +144,16 @@ export const googleSchema = z
           code: "custom",
           message: "Provide gl (or country, which is deprecated)",
           path: ["gl"],
+        });
+      }
+      if (
+        !loadsBelowFirstPage &&
+        (data.pages ?? DEFAULT_PAGES) * RESULTS_PER_PAGE > MAX_RESULTS
+      ) {
+        ctx.addIssue({
+          code: "custom",
+          message: PAST_MAX_RESULTS_MESSAGE,
+          path: ["pages"],
         });
       }
       return;
@@ -160,6 +196,25 @@ export const googleSchema = z
         path: ["url"],
       });
       return;
+    }
+
+    if (
+      !loadsBelowFirstPage &&
+      parsed.startOffset + parsed.pages * RESULTS_PER_PAGE > MAX_RESULTS
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        message: PAST_MAX_RESULTS_MESSAGE,
+        path: ["url"],
+      });
+    }
+
+    if (data.infiniteScroll && parsed.startOffset > 0) {
+      ctx.addIssue({
+        code: "custom",
+        message: INFINITE_SCROLL_START_MESSAGE,
+        path: ["url"],
+      });
     }
 
     // `hl` / `gl` (or the deprecated `country`) next to a URL that carries its
