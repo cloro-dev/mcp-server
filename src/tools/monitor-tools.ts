@@ -79,9 +79,9 @@ const GOOGLE_INFINITE_SCROLL_DOC =
   "Optional, phones only (device mobile, ios or android; desktop is rejected). Loads pages 2 to pages below page 1, as Google's phone page does when you press \"More search results\", and returns them as one page. This is the only way to get results past page 3. Every result has page 1 and position counts on from 1. In url mode, depth comes from the URL's num, and a start above 0 is rejected. Costs the same as the same number of pages.";
 
 // Costs from @repo/billing and guides/providers.mdx: update when prices change.
-const SYNC_SURCHARGE = 2;
+// A sync call costs the same as an async task.
 const costDoc = (base: number, addOns?: string) =>
-  ` Costs ${base + SYNC_SURCHARGE} credits (${base} base + ${SYNC_SURCHARGE} sync surcharge)${addOns ? `; ${addOns}` : ""}.`;
+  ` Costs ${base} ${base === 1 ? "credit" : "credits"}${addOns ? `; ${addOns}` : ""}.`;
 const STATE_COST = "a state adds 2";
 const PAGES_COST = "each page after the first adds 2";
 
