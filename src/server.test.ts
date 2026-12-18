@@ -579,7 +579,7 @@ describe("cloro MCP server", () => {
 
   it("sends server instructions that cover costs, async and empty links", () => {
     const instructions = client.getInstructions() ?? "";
-    expect(instructions).toContain("the same as an async task");
+    expect(instructions).toContain("costs its base credits plus any add-ons");
     expect(instructions).not.toContain("surcharge");
     expect(instructions).toContain("/v1/async/task");
     expect(instructions).toContain("resolve_google_redirect");
