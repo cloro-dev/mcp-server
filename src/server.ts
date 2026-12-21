@@ -11,7 +11,7 @@ import { registerReferenceTools } from "./tools/reference-tools";
  */
 const INSTRUCTIONS = `cloro scrapes AI answer engines (ChatGPT, Gemini, Google AI Mode, Bing AI Mode, Meta AI), Google Search and News, and Bing Search, geo-targeted by country.
 
-Costs: every scrape tool costs its base credits plus any add-ons. Each tool description states its cost. Each result carries credits.charged and credits.remaining. list_countries, list_states and get_credits are free. resolve_google_redirect costs 0.1 credits. get_google_product costs 1 credit.
+Costs: every scrape tool costs its base credits plus any add-ons. Each tool description states its cost. Each result carries credits.charged and credits.remaining. list_countries, list_states, get_credits and resolve_google_redirect are free. get_google_product costs 1 credit.
 
 Large or long-running jobs: these tools wait for the answer, up to about 5 minutes per call. For many prompts, or for scheduled runs, use the async API (POST /v1/async/task and /v1/async/task/batch, https://cloro.com/docs) directly instead. It has no 5-minute wait and returns results by webhook or polling.
 
