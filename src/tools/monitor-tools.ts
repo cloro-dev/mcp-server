@@ -72,11 +72,15 @@ const DEVICE_DOC = "Device type to emulate. Defaults to desktop.";
 const GOOGLE_DEVICE_DOC =
   "Device to emulate: desktop, mobile, ios (Safari on iPhone), or android (Chrome on Android). mobile is an alias for android. Defaults to desktop.";
 const PAGES_DOC = "Number of result pages to fetch (1-10). Defaults to 1.";
+// Since 2026-12-16 Google asks for sign-in on result page 4 and later.
+const GOOGLE_PAGES_DOC =
+  "Number of result pages to fetch. Defaults to 1. Without infiniteScroll, 1-3 on every device: Google asks for sign-in on page 4 and later, so a request past result 30 is rejected. With infiniteScroll on a phone, 1-10.";
+const GOOGLE_INFINITE_SCROLL_DOC =
+  "Optional, phones only (device mobile, ios or android; desktop is rejected). Loads pages 2 to pages below page 1, as Google's phone page does when you press \"More search results\", and returns them as one page. This is the only way to get results past page 3. Every result has page 1 and position counts on from 1. In url mode, depth comes from the URL's num, and a start above 0 is rejected. Costs the same as the same number of pages.";
 
 // Costs from @repo/billing and guides/providers.mdx: update when prices change.
-const SYNC_SURCHARGE = 2;
 const costDoc = (base: number, addOns?: string) =>
-  ` Costs ${base + SYNC_SURCHARGE} credits (${base} base + ${SYNC_SURCHARGE} sync surcharge)${addOns ? `; ${addOns}` : ""}.`;
+  ` Costs ${base} ${base === 1 ? "credit" : "credits"}${addOns ? `; ${addOns}` : ""}.`;
 const STATE_COST = "a state adds 2";
 const PAGES_COST = "each page after the first adds 2";
 
@@ -137,7 +141,7 @@ const MONITOR_TOOLS: MonitorTool[] = [
     shape: chatgptSchema.shape,
     cost: costDoc(
       5,
-      `any of include.rawResponse, searchQueries, ads or shopping adds 2 once; include.productDetails adds 2 more; each prompt after the first adds 1; ${STATE_COST}`,
+      `include.shopping adds 0.5 for each product whose offers load; include.productDetails adds 2; each prompt after the first adds 1; ${STATE_COST}`,
     ),
     extraDocs: {
       prompt: CHATGPT_PROMPT_DOC,
@@ -204,7 +208,7 @@ const MONITOR_TOOLS: MonitorTool[] = [
     path: "/v1/monitor/google",
     title: "Scrape Google Search",
     description:
-      "Run a Google search from a chosen country and return organic results, with optional AI Overview extraction (include.aioverview) and People-Also-Ask AI answers (include.paaAioverview). Two modes: structured (query + gl, with optional location/uule/pages) or url (a complete google.com/search URL that owns query, location, and pagination). Supports desktop, mobile, iOS, and Android emulation and multi-page results. A result link can come back empty with a redirectLink beside it; pass the redirectLink to resolve_google_redirect to get the destination. An entry in shoppingCards or aioverview.inlineProducts can carry a productResultToken; pass it to get_google_product within 5 minutes to get the full product." +
+      "Run a Google search from a chosen country and return organic results, with optional AI Overview extraction (include.aioverview) and People-Also-Ask AI answers (include.paaAioverview). Two modes: structured (query + gl, with optional location/uule/pages) or url (a complete google.com/search URL that owns query, location, and pagination). Supports desktop, mobile, iOS, and Android emulation and multi-page results: up to 3 pages, or up to 10 with infiniteScroll on a phone. A result link can come back empty with a redirectLink beside it; pass the redirectLink to resolve_google_redirect to get the destination. An entry in shoppingCards or aioverview.inlineProducts can carry a productResultToken; pass it to get_google_product within 5 minutes to get the full product." +
       costDoc(
         3,
         `include.aioverview and/or include.paaAioverview add 2 once; ${PAGES_COST}`,
@@ -222,7 +226,8 @@ const MONITOR_TOOLS: MonitorTool[] = [
       location: LOCATION_DOC,
       uule: UULE_DOC,
       device: GOOGLE_DEVICE_DOC,
-      pages: PAGES_DOC,
+      pages: GOOGLE_PAGES_DOC,
+      infiniteScroll: GOOGLE_INFINITE_SCROLL_DOC,
       udm: "Optional. Set to 14 to search Google's Web tab, which lists web results only. No other value is accepted. In url mode, udm=14 inside the URL does the same.",
       include:
         "Optional flags. Set aioverview: true to extract Google's AI Overview (or { markdown: true } for markdown), paaAioverview: true to hydrate AI answers in People Also Ask. Leave unset for organic results only.",
@@ -270,7 +275,7 @@ const MONITOR_TOOLS: MonitorTool[] = [
     path: "/v1/monitor/google/goto",
     title: "Resolve a Google redirect link",
     description:
-      "Resolve one Google redirect link to its destination URL. Use it when a link or url field from scrape_google, scrape_google_news or scrape_google_ai_mode is empty, missing, or a google.com/goto URL: pass that result's redirectLink. Returns { url }. A link that does not resolve returns a 502; retry it later. Costs 0 credits.",
+      "Resolve one Google redirect link to its destination URL. Use it when a link or url field from scrape_google, scrape_google_news or scrape_google_ai_mode is empty, missing, or a google.com/goto URL: pass that result's redirectLink. Returns { url }. Most links resolve in less than 1 second. Some take up to 5 minutes (300 s), because Google holds the link. This wait is normal, not a fault. If the call times out, continue without the destination, or retry it later. A link that does not resolve returns a 502; retry it later. Costs 0.1 credits; a link that does not resolve costs nothing.",
     inputSchema: describeFields(googleGotoSchema.shape, {
       url: "The redirectLink value: an absolute https://www.google.com/goto?url=... or https://www.google.com/url?... link.",
     }),

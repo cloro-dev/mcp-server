@@ -28,7 +28,7 @@ const TRY_LATER =
 const RECONNECT =
   "Tell the user to reconnect the cloro connector and to select an organization on the consent screen.";
 const CHECK_KEY =
-  "Tell the user to check the cloro API key in the MCP server configuration. Keys are at https://dashboard.cloro.dev.";
+  "Tell the user to check the cloro API key in the MCP server configuration. Keys are at https://dashboard.cloro.com.";
 
 /**
  * cloro's backend keeps the source of this table, typed so that every API
@@ -67,7 +67,7 @@ const ERROR_HINTS: Record<string, string | undefined> = {
   DATABASE_ERROR: TRY_LATER,
   EXTERNAL_SERVICE_ERROR: TRY_LATER,
   INSUFFICIENT_CREDITS:
-    "Do not retry. Tell the user to add credits at https://dashboard.cloro.dev. get_credits shows the balance.",
+    "Do not retry. Tell the user to add credits at https://dashboard.cloro.com. get_credits shows the balance.",
   BILLING_SUSPENDED: "Do not retry. Tell the user.",
   // Dashboard only.
   ENTERPRISE_SUBSCRIPTION_LOCKED: undefined,

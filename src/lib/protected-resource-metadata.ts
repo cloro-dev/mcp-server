@@ -25,10 +25,10 @@ export function buildProtectedResourceMetadata(): Record<string, unknown> {
   const metadata: Record<string, unknown> = {
     resource: oauth.resourceUri,
     resource_name: "cloro MCP server",
-    resource_documentation: "https://cloro.dev/docs/integrations/mcp",
+    resource_documentation: "https://cloro.com/docs/integrations/mcp",
     bearer_methods_supported: ["header"],
-    resource_policy_uri: "https://cloro.dev/privacy/",
-    resource_tos_uri: "https://cloro.dev/terms/",
+    resource_policy_uri: "https://cloro.com/privacy/",
+    resource_tos_uri: "https://cloro.com/terms/",
   };
 
   if (oauth.enabled) {

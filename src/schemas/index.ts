@@ -4,7 +4,7 @@
  * These are the same zod schemas the public API validates requests with, so a
  * tool call that passes here passes at the API. They are copied rather than
  * imported because that package is not published; the copy is kept in sync
- * from the backend and the API reference at https://cloro.dev/docs is
+ * from the backend and the API reference at https://cloro.com/docs is
  * authoritative if the two ever disagree.
  */
 export * from "./aimode.schema";

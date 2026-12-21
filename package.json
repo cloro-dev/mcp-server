@@ -1,6 +1,6 @@
 {
   "name": "@cloro/mcp-server",
-  "version": "0.10.1",
+  "version": "0.10.2",
   "description": "MCP server for cloro, the API for AI answers. Query ChatGPT, Google Search, Google News, Google AI Overview, Google AI Mode, Gemini, Bing Search, Bing AI Mode and Meta AI as agent tools.",
   "license": "MIT",
   "type": "module",
@@ -14,7 +14,7 @@
     "type": "git",
     "url": "git+https://github.com/cloro-dev/mcp-server.git"
   },
-  "homepage": "https://cloro.dev/docs/integrations/mcp",
+  "homepage": "https://cloro.com/docs/integrations/mcp",
   "engines": {
     "node": ">=20"
   },
@@ -35,7 +35,7 @@
   "devDependencies": {
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
-    "@types/node": "^22.10.0",
+    "@types/node": "^26.6.12",
     "tsup": "^8.3.5",
     "typescript": "^7.0.2",
     "vitest": "^5.1.1"

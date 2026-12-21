@@ -6,6 +6,7 @@ import {
   ALL_COUNTRY_CODES,
   availableStates,
   COUNTRY_MODELS,
+  googleSchema,
   MODEL_COUNTRIES,
   STATE_COUNTRIES,
 } from "./schemas";
@@ -169,6 +170,31 @@ describe("cloro MCP server", () => {
   it("offers udm on scrape_google, with 14 as its only value", () => {
     const tool = tools.find((t) => t.name === "scrape_google")!;
     expect(tool.inputSchema.properties?.udm).toMatchObject({ const: 14 });
+  });
+
+  it("offers infiniteScroll on scrape_google as a boolean", () => {
+    const tool = tools.find((t) => t.name === "scrape_google")!;
+    expect(tool.inputSchema.properties?.infiniteScroll).toMatchObject({
+      type: "boolean",
+    });
+  });
+
+  it("limits scrape_google to result 30 unless infiniteScroll runs on a phone", () => {
+    const ok = (body: Record<string, unknown>) =>
+      googleSchema.safeParse({ gl: "US", ...body }).success;
+    expect(ok({ query: "q", pages: 3 })).toBe(true);
+    expect(ok({ query: "q", pages: 4 })).toBe(false);
+    expect(ok({ query: "q", pages: 4, device: "mobile" })).toBe(false);
+    expect(ok({ query: "q", pages: 10, device: "ios", infiniteScroll: true })).toBe(true);
+    expect(ok({ query: "q", pages: 2, device: "desktop", infiniteScroll: true })).toBe(false);
+    expect(ok({ query: "q", pages: 2, infiniteScroll: true })).toBe(false);
+    const url = (qs: string, extra: Record<string, unknown> = {}) =>
+      googleSchema.safeParse({ url: `https://www.google.com/search?q=x&gl=us&${qs}`, ...extra }).success;
+    expect(url("start=20")).toBe(true);
+    expect(url("start=30")).toBe(false);
+    expect(url("num=100")).toBe(false);
+    expect(url("num=100", { device: "android", infiniteScroll: true })).toBe(true);
+    expect(url("start=10", { device: "android", infiniteScroll: true })).toBe(false);
   });
 
   it("advertises scrape_google's public include flags", () => {
@@ -510,7 +536,7 @@ describe("cloro MCP server", () => {
     const { tools: listed } = await client.listTools();
     for (const tool of listed) {
       if (isReferenceTool(tool.name)) continue;
-      expect(tool.description, tool.name).toMatch(/Costs \d+ credits?/);
+      expect(tool.description, tool.name).toMatch(/Costs \d+(\.\d+)? credits?/);
     }
   });
 
@@ -541,9 +567,20 @@ describe("cloro MCP server", () => {
     });
   });
 
+  it("tells the model that a redirect can take up to 5 minutes", async () => {
+    const { tools: listed } = await client.listTools();
+    const description =
+      listed.find((t) => t.name === "resolve_google_redirect")?.description ??
+      "";
+    expect(description).toContain("up to 5 minutes");
+    expect(description).toContain("normal");
+    expect(description).toContain("times out");
+  });
+
   it("sends server instructions that cover costs, async and empty links", () => {
     const instructions = client.getInstructions() ?? "";
-    expect(instructions).toContain("sync surcharge");
+    expect(instructions).toContain("costs its base credits plus any add-ons");
+    expect(instructions).not.toContain("surcharge");
     expect(instructions).toContain("/v1/async/task");
     expect(instructions).toContain("resolve_google_redirect");
     expect(instructions).toContain("Bing AI Mode");

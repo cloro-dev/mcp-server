@@ -1,7 +1,7 @@
 {
   "name": "cloro",
   "displayName": "cloro",
-  "version": "0.10.1",
+  "version": "0.10.2",
   "description": "cloro is the API for AI answers. Query ChatGPT, Google Search, Google News, Google AI Overview, Google AI Mode, Gemini, Bing Search, Bing AI Mode and Meta AI as agent tools, by country, and by US state for ChatGPT, Gemini, Bing AI Mode and Meta AI.",
   "author": {
     "name": "cloro",
@@ -25,7 +25,7 @@
       "CLORO_API_KEY": {
         "type": "string",
         "title": "cloro API key",
-        "description": "Your cloro API key. Create one at https://dashboard.cloro.dev. The Free tier gives up to 3,000 credits a month."
+        "description": "Your cloro API key. Create one at https://dashboard.cloro.com. The Free tier gives up to 3,000 credits a month."
       }
     },
     "required": ["CLORO_API_KEY"]
