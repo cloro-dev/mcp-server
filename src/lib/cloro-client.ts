@@ -60,7 +60,7 @@ const ERROR_HINTS: Record<string, string | undefined> = {
     "Your plan runs only details.limit scrape calls at the same time. No credits were charged. Wait until a running call ends, then send this call again. Send fewer calls in parallel.",
   // Async API only.
   QUEUE_LIMIT_EXCEEDED: undefined,
-  RATE_LIMIT_EXCEEDED: "Wait one second, then send the call again.",
+  RATE_LIMIT_EXCEEDED: "Wait 10 seconds, then send the call again.",
   MODEL_UNAVAILABLE: "Do not retry this engine. Use a different engine.",
   SERVICE_UNAVAILABLE: TRY_LATER,
   INTERNAL_SERVER_ERROR: `The API already retried this scrape up to 5 times. ${TRY_LATER} If the same prompt fails again, change the prompt or use a different engine.`,
