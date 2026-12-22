@@ -104,6 +104,38 @@ describe("CloroClient", () => {
     );
   });
 
+  it("adds what to do for the error code", async () => {
+    stubFetch(
+      jsonResponse(
+        {
+          success: false,
+          error: {
+            code: "CONCURRENCY_LIMIT_EXCEEDED",
+            message: "Concurrency limit exceeded",
+            details: { limit: 1 },
+          },
+        },
+        { status: 429 },
+      ),
+    );
+    await expect(client.post("/v1/monitor/meta-ai", {})).rejects.toThrow(
+      'cloro API error 429 (CONCURRENCY_LIMIT_EXCEEDED): Concurrency limit exceeded — {"limit":1}\nWhat to do: Your plan runs only details.limit scrape calls at the same time.',
+    );
+  });
+
+  it("adds no hint for a code it does not know", async () => {
+    stubFetch(
+      jsonResponse(
+        { success: false, error: { code: "SOMETHING_NEW", message: "boom" } },
+        { status: 500 },
+      ),
+    );
+    const error = await client.get("/v1/countries").catch((e: Error) => e);
+    expect((error as Error).message).toBe(
+      "cloro API error 500 (SOMETHING_NEW): boom",
+    );
+  });
+
   it("handles non-JSON error bodies (e.g. a gateway error page)", async () => {
     stubFetch(new Response("<html>bad gateway</html>", { status: 502 }));
     await expect(client.get("/v1/countries")).rejects.toThrow(
