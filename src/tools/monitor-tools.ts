@@ -275,7 +275,7 @@ const MONITOR_TOOLS: MonitorTool[] = [
     path: "/v1/monitor/google/goto",
     title: "Resolve a Google redirect link",
     description:
-      "Resolve one Google redirect link to its destination URL. Use it when a link or url field from scrape_google, scrape_google_news or scrape_google_ai_mode is empty, missing, or a google.com/goto URL: pass that result's redirectLink. Returns { url }. Most links resolve in less than 1 second. Some take up to 5 minutes (300 s), because Google holds the link. This wait is normal, not a fault. If the call times out, continue without the destination, or retry it later. A link that does not resolve returns a 502; retry it later. Costs 0.1 credits; a link that does not resolve costs nothing.",
+      "Resolve one Google redirect link to its destination URL. Use it when a link or url field from scrape_google, scrape_google_news or scrape_google_ai_mode is empty, missing, or a google.com/goto URL: pass that result's redirectLink. Returns { url }. Most links resolve in less than 1 second. Some take up to 5 minutes (300 s), because Google holds the link. This wait is normal, not a fault. If the call times out, continue without the destination, or retry it later. A link that does not resolve returns a 502; retry it later. Costs 0 credits.",
     inputSchema: describeFields(googleGotoSchema.shape, {
       url: "The redirectLink value: an absolute https://www.google.com/goto?url=... or https://www.google.com/url?... link.",
     }),

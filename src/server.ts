@@ -11,7 +11,7 @@ import { registerReferenceTools } from "./tools/reference-tools";
  */
 const INSTRUCTIONS = `cloro scrapes AI answer engines (ChatGPT, Gemini, Google AI Mode, Bing AI Mode, Meta AI), Google Search and News, and Bing Search, geo-targeted by country.
 
-Costs: every scrape tool costs its base credits plus any add-ons. Each tool description states its cost. Each result carries credits.charged and credits.remaining. list_countries, list_states and get_credits are free. resolve_google_redirect costs 0.1 credits. get_google_product costs 1 credit. A call that fails costs no credits.
+Costs: every scrape tool costs its base credits plus any add-ons. Each tool description states its cost. Each result carries credits.charged and credits.remaining. list_countries, list_states, get_credits and resolve_google_redirect are free. get_google_product costs 1 credit. A call that fails costs no credits.
 
 Concurrency: an account runs only a limited number of scrape calls at the same time. The free plan allows 1. Paid plans allow more. A call above the limit fails with 429 CONCURRENCY_LIMIT_EXCEEDED, and its details give the limit. Send scrape calls one at a time unless you know that the limit is higher.
 
